@@ -1,30 +1,10 @@
 <script setup>
-import BotonCalc from './components/BotonCalc.vue'
+// App.vue: conecta los componentes (que emiten eventos) con el composable (que decide)
+import PantallaCalc from './components/PantallaCalc.vue'
+import TecladoBasico from './components/TecladoBasico.vue'
+import { useCalculadora } from './composables/useCalculadora.js'
 
-// Un botón de cada tipo para comprobar los estilos
-const PRUEBA = [
-  { etiqueta: '7', tipo: 'numero' },
-  { etiqueta: '+', tipo: 'operador' },
-  { etiqueta: 'sin', tipo: 'funcion' },
-  { etiqueta: '=', tipo: 'igual' },
-  { etiqueta: 'C', tipo: 'borrar' },
-  { etiqueta: 'M+', tipo: 'memoria' },
-]
-
-function mostrar(etiqueta) {
-  console.log('Pulsado:', etiqueta)
-}
-
-// Paso 2: para poder probar el analizador desde la consola del navegador
-import { evaluar } from './lib/parser.js'
-window.evaluar = evaluar
-console.log('evaluar("2+3*4") =', evaluar('2+3*4'))
-console.log('evaluar("-2^2") =', evaluar('-2^2'))
-try {
-  evaluar('1/0')
-} catch (e) {
-  console.log('evaluar("1/0") lanza:', e.message)
-}
+const calc = useCalculadora()
 </script>
 
 <template>
@@ -34,15 +14,13 @@ try {
         Calculadora <span class="text-neon-cyan drop-shadow-[0_0_14px_#00f0ff]">Neón</span>
       </h1>
     </header>
-    <main class="mx-auto grid max-w-md grid-cols-3 gap-3">
-      <BotonCalc
-        v-for="b in PRUEBA"
-        :key="b.etiqueta"
-        :etiqueta="b.etiqueta"
-        :tipo="b.tipo"
-        @pulsar="mostrar(b.etiqueta)"
+    <main class="mx-auto max-w-md space-y-4 rounded-[2rem] border-2 border-neon-pink/40 bg-panel/70 p-4 shadow-[0_0_30px_#ff2bd633] sm:p-6">
+      <PantallaCalc
+        :expresion="calc.expresionPantalla.value"
+        :resultado="calc.resultadoPantalla.value"
+        :error="calc.error.value"
       />
-      <BotonCalc etiqueta="9" tipo="numero" desactivado @pulsar="mostrar('9')" />
+      <TecladoBasico @tecla="calc.teclear" />
     </main>
   </div>
 </template>
