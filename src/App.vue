@@ -14,6 +14,17 @@ const PRUEBA = [
 function mostrar(etiqueta) {
   console.log('Pulsado:', etiqueta)
 }
+
+// Paso 2: para poder probar el analizador desde la consola del navegador
+import { evaluar } from './lib/parser.js'
+window.evaluar = evaluar
+console.log('evaluar("2+3*4") =', evaluar('2+3*4'))
+console.log('evaluar("-2^2") =', evaluar('-2^2'))
+try {
+  evaluar('1/0')
+} catch (e) {
+  console.log('evaluar("1/0") lanza:', e.message)
+}
 </script>
 
 <template>
