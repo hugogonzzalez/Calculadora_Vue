@@ -1,9 +1,18 @@
 <script setup>
-// App.vue: conecta los componentes (que emiten eventos) con el composable (que decide)
+// App.vue: guarda el modo activo y conecta componentes con el composable
+import { ref } from 'vue'
+import SelectorModo from './components/SelectorModo.vue'
 import PantallaCalc from './components/PantallaCalc.vue'
 import TecladoBasico from './components/TecladoBasico.vue'
+import TecladoCientifico from './components/TecladoCientifico.vue'
 import { useCalculadora } from './composables/useCalculadora.js'
 
+const MODOS = [
+  { id: 'basico', nombre: 'Básico' },
+  { id: 'cientifico', nombre: 'Científico' },
+]
+
+const modo = ref('basico')
 const calc = useCalculadora()
 </script>
 
@@ -14,13 +23,21 @@ const calc = useCalculadora()
         Calculadora <span class="text-neon-cyan drop-shadow-[0_0_14px_#00f0ff]">Neón</span>
       </h1>
     </header>
-    <main class="mx-auto max-w-md space-y-4 rounded-[2rem] border-2 border-neon-pink/40 bg-panel/70 p-4 shadow-[0_0_30px_#ff2bd633] sm:p-6">
-      <PantallaCalc
-        :expresion="calc.expresionPantalla.value"
-        :resultado="calc.resultadoPantalla.value"
-        :error="calc.error.value"
-      />
-      <TecladoBasico @tecla="calc.teclear" />
+    <main class="mx-auto max-w-4xl space-y-4 rounded-[2rem] border-2 border-neon-pink/40 bg-panel/70 p-4 shadow-[0_0_30px_#ff2bd633] sm:p-6">
+      <SelectorModo :modos="MODOS" :activo="modo" @cambiar="modo = $event" />
+
+      <template v-if="modo === 'basico' || modo === 'cientifico'">
+        <PantallaCalc
+          :expresion="calc.expresionPantalla.value"
+          :resultado="calc.resultadoPantalla.value"
+          :error="calc.error.value"
+          :angulo="modo === 'cientifico' ? calc.angulo.value : ''"
+        />
+        <div :class="modo === 'cientifico' ? 'grid gap-4 md:grid-cols-2' : 'mx-auto max-w-md'">
+          <TecladoCientifico v-if="modo === 'cientifico'" :angulo="calc.angulo.value" @tecla="calc.teclear" />
+          <TecladoBasico @tecla="calc.teclear" />
+        </div>
+      </template>
     </main>
   </div>
 </template>

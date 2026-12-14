@@ -2,6 +2,7 @@
 // lib/parser.js · Analizador de expresiones propio (SIN eval)
 // No importa nada de Vue: son funciones JavaScript puras.
 // =============================================================
+import { mcd, mcm } from './enteros.js'
 
 // ---------- Fase 1: tokenizar ----------
 // Convierte el texto en una lista de piezas (tokens):
@@ -187,6 +188,40 @@ const FUNCIONES = {
   floor: [1, (x) => Math.floor(x)],
   ceil: [1, (x) => Math.ceil(x)],
   round: [1, (x) => Math.round(x)],
+  ncr: [
+    2,
+    (n, r) => {
+      comprobarEntero(n, 'nCr')
+      comprobarEntero(r, 'nCr')
+      if (r < 0 || n < 0 || r > n) throw new Error('nCr necesita 0 ≤ r ≤ n')
+      return Math.round(factorial(n) / (factorial(r) * factorial(n - r)))
+    },
+  ],
+  npr: [
+    2,
+    (n, r) => {
+      comprobarEntero(n, 'nPr')
+      comprobarEntero(r, 'nPr')
+      if (r < 0 || n < 0 || r > n) throw new Error('nPr necesita 0 ≤ r ≤ n')
+      return Math.round(factorial(n) / factorial(n - r))
+    },
+  ],
+  mcd: [
+    2,
+    (a, b) => {
+      comprobarEntero(a, 'MCD')
+      comprobarEntero(b, 'MCD')
+      return mcd(a, b)
+    },
+  ],
+  mcm: [
+    2,
+    (a, b) => {
+      comprobarEntero(a, 'mcm')
+      comprobarEntero(b, 'mcm')
+      return mcm(a, b)
+    },
+  ],
 }
 
 // ---------- Fase 2: análisis por descenso recursivo ----------
