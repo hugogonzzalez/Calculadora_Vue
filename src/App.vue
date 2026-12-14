@@ -108,16 +108,16 @@ onUnmounted(() => window.removeEventListener('keydown', alPulsarTecla))
 </script>
 
 <template>
-  <div class="min-h-screen bg-fondo bg-[radial-gradient(circle_at_top,#2a0a3a_0%,#07070d_60%)] px-3 py-6 text-slate-200 sm:px-6">
+  <div class="min-h-screen overflow-x-hidden bg-fondo bg-[radial-gradient(circle_at_top,#2a0a3a_0%,#07070d_60%)] px-3 py-6 text-slate-200 sm:px-6">
     <header class="mb-6 text-center">
       <h1 class="text-3xl font-black uppercase tracking-[0.2em] text-neon-pink drop-shadow-[0_0_14px_#ff2bd6] sm:text-4xl">
         Calculadora <span class="text-neon-cyan drop-shadow-[0_0_14px_#00f0ff]">Neón</span>
       </h1>
     </header>
 
-    <main class="mx-auto max-w-4xl space-y-6">
+    <main class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <!-- Columna principal: la calculadora -->
-      <div class="space-y-4 rounded-[2rem] border-2 border-neon-pink/40 bg-panel/70 p-4 shadow-[0_0_30px_#ff2bd633] sm:p-6">
+      <div class="min-w-0 space-y-4 rounded-[2rem] border-2 border-neon-pink/40 bg-panel/70 p-4 shadow-[0_0_30px_#ff2bd633] sm:p-6">
         <SelectorModo :modos="MODOS" :activo="modo" @cambiar="modo = $event" />
 
         <template v-if="modo === 'basico' || modo === 'cientifico'">
@@ -145,7 +145,8 @@ onUnmounted(() => window.removeEventListener('keydown', alPulsarTecla))
         <PanelAvanzado v-if="modo === 'avanzado'" @registrar="historial.anadir" />
       </div>
 
-      <aside class="space-y-4">
+      <!-- Paneles laterales: en móvil pasan debajo -->
+      <aside class="min-w-0 space-y-4">
         <PanelMemoria :valor="memoria.valor.value" @accion="alPulsarMemoria" />
         <PanelHistorial
           :entradas="historial.entradas.value"
