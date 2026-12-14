@@ -12,6 +12,7 @@ import {
   aPantalla,
   cambiarSignoUltimo,
 } from '../lib/parser.js'
+import { useHistorial } from './useHistorial.js'
 
 // Estado a nivel de módulo (compartido)
 const expresion = ref('') // lo que se escribe: siempre con * / -
@@ -25,6 +26,8 @@ const angulo = ref('DEG') // 'DEG' o 'RAD'
 const CONTINUAN = /^([+\-*/^!%,E]|mod)/
 
 export function useCalculadora() {
+  const historial = useHistorial()
+
   // Vista previa mientras se escribe. Si la expresión no es válida, no muestra nada.
   const vistaPrevia = computed(() => {
     if (expresion.value === '' || recienCalculado.value) return ''
@@ -56,6 +59,21 @@ export function useCalculadora() {
       recienCalculado.value = false
     }
     expresion.value += texto
+  }
+
+  // Inserta un número (desde MR o desde el historial)
+  function insertarNumero(n) {
+    const texto = formatear(n)
+    const trozo = n < 0 ? `(${texto})` : texto
+    if (recienCalculado.value) {
+      error.value = ''
+      recienCalculado.value = false
+      expresion.value = trozo
+      return
+    }
+    // Si delante hay un número o un ")", se multiplica: 2 MR → 2*5
+    const necesitaPor = /[\d.)π]$/.test(expresion.value)
+    pulsar((necesitaPor ? '*' : '') + trozo)
   }
 
   function borrar() {
@@ -90,7 +108,7 @@ export function useCalculadora() {
     angulo.value = angulo.value === 'DEG' ? 'RAD' : 'DEG'
   }
 
-  function calcular() {
+  function calcular(modo = 'Básico') {
     if (expresion.value === '' || recienCalculado.value) return
     // Al pulsar =, se cierran los paréntesis que falten
     const completa = cerrarParentesis(expresion.value)
@@ -101,8 +119,24 @@ export function useCalculadora() {
       ans.value = valor
       error.value = ''
       recienCalculado.value = true
+      historial.anadir({
+        expresion: aPantalla(completa),
+        resultado: resultado.value,
+        valor,
+        modo,
+      })
     } catch (e) {
       error.value = e.message
+    }
+  }
+
+  // Valor numérico que se ve ahora (para MS, M+ y M−)
+  function valorActual() {
+    if (recienCalculado.value) return ans.value
+    try {
+      return redondear(evaluar(cerrarParentesis(expresion.value), { angulo: angulo.value, ans: ans.value }))
+    } catch {
+      return 0
     }
   }
 
@@ -116,8 +150,8 @@ export function useCalculadora() {
   }
 
   // Lo que emiten los teclados llega aquí
-  function teclear(valor) {
-    if (valor in ACCIONES) ACCIONES[valor]()
+  function teclear(valor, modo) {
+    if (valor in ACCIONES) ACCIONES[valor](modo)
     else pulsar(valor)
   }
 
@@ -132,11 +166,13 @@ export function useCalculadora() {
     expresionPantalla,
     resultadoPantalla,
     pulsar,
+    insertarNumero,
     borrar,
     retroceso,
     cambiarSigno,
     cambiarAngulo,
     calcular,
+    valorActual,
     teclear,
   }
 }
