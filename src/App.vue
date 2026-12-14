@@ -5,11 +5,13 @@ import SelectorModo from './components/SelectorModo.vue'
 import PantallaCalc from './components/PantallaCalc.vue'
 import TecladoBasico from './components/TecladoBasico.vue'
 import TecladoCientifico from './components/TecladoCientifico.vue'
+import PanelProgramador from './components/PanelProgramador.vue'
 import { useCalculadora } from './composables/useCalculadora.js'
 
 const MODOS = [
   { id: 'basico', nombre: 'Básico' },
   { id: 'cientifico', nombre: 'Científico' },
+  { id: 'programador', nombre: 'Programador' },
 ]
 
 const modo = ref('basico')
@@ -38,6 +40,9 @@ const calc = useCalculadora()
           <TecladoBasico @tecla="calc.teclear" />
         </div>
       </template>
+
+        <!-- v-show y no v-if: así el programador conserva su valor al cambiar de modo -->
+        <PanelProgramador v-show="modo === 'programador'" />
     </main>
   </div>
 </template>
